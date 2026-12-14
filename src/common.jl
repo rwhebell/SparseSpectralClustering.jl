@@ -42,8 +42,8 @@ end
 function makeSimilarityMatrix(features, similarityFunc, nbrs, params)
 
     n = length(features)
-
-    S = SparseMatrixCOO{Float64}(n,n)
+    T = similarityFunc(features[1], features[1])
+    S = SparseMatrixCOO{T}(n, n)
 
     for i in 1:n
         nbrs_i = nbrs[i]
@@ -62,22 +62,18 @@ end
 function makeSimilarityMatrix(features, similarityFunc, params)
 
     n = length(features)
-    Si = Int[]
-    Sj = Int[]
-    Sv = Float64[]
+    T = similarityFunc(features[1], features[1])
+    S = SparseMatrixCOO{T}(n, n)
+
     for i in 1:n
-        for j in i:n
-            i == j && continue
+        for j in i+1:n
+            i==j && continue
             s_ij = similarityFunc(features[i], features[j], params)
-            push!(Si, i)
-            push!(Sj, j)
-            push!(Sv, s_ij)
-            push!(Si, j)
-            push!(Sj, i)
-            push!(Sv, s_ij)
+            S[i,j] = s_ij
+            S[j,i] = s_ij
         end
     end
-    S = SparseArrays.sparse!(Si, Sj, Sv, n, n, max)
-    return S
+
+    return sparse(S)
 
 end
