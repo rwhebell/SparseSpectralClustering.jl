@@ -8,6 +8,7 @@ using AndExport
 
 include("./common.jl")
 include("./disconnected.jl")
+include("./spectralcluster.jl")
 include("./iterative.jl")
 
 end
