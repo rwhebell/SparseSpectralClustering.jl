@@ -1,13 +1,15 @@
-@xport function iterativeBipartition(features::AbstractVector{FEATURE_TYPE}, similarityFunc::SF, badnessFunc::BF, neighbourLists;
+@xport function iterativeBipartition(features::AbstractVector{FEATURE_TYPE},
+    similarityFunc::SF,
+    badnessFunc::BF,
+    neighbourLists;
     plotFunc = (idxs,iter)->nothing,
     maxClusters = length(features),
-    params = ()
+    maxSubClusters = 2,
+    params = nothing
 ) where {FEATURE_TYPE, SF, BF}
 
     # similarityFunc : (FEATURE_TYPE, FEATURE_TYPE) -> Real
     # badnessFunc : (Vec{FEATURE_TYPE}, params::Any) -> Real (high badness clusters are split first. A badness of 0 indicates we should stop splitting)
-
-    maxSubClusters = 5 # make this an optional input?
 
     ## Setup
     N = length(features)
