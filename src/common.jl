@@ -4,24 +4,6 @@ function getDegree(S::AbstractMatrix{T}) where T
     return S * ones(T, n)
 end
 
-function makeLaplacian(S, normalise=:none)
-    d = getDegree(S)
-    if normalise === :randomwalk
-        D = spdiagm(d)
-        return D - S, Diagonal(d)
-    elseif normalise === :symmetric
-        inv_sqrt_d = 1 ./ sqrt.(d)
-        inv_sqrt_d[d .== 0] .= 0
-        inv_sqrt_D = spdiagm(inv_sqrt_d)
-        return (I - inv_sqrt_D * S * inv_sqrt_D), I
-    elseif normalise === :none
-        D = spdiagm(d)
-        return D - S, I
-    else
-        @error "Unrecognised normalise option."
-    end
-end
-
 function make_I_minus_L(S)
     # Returns D^(-1/2) * S * D^(-1/2)
     # This isn't actually a graph laplacian, L.
