@@ -13,7 +13,7 @@ using LinearAlgebra, StaticArrays, Random, NearestNeighbors
     groups = [1:n, n+1:2n]
 
     m = 10
-    σ = 0.1
+    σ = 0.2
     S = SparseSpectralClustering.knnSimilarity(X, m, σ)
 
     @assert S == transpose(S)
