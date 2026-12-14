@@ -34,9 +34,10 @@ function knnSimilarity(X::Matrix{T}, m, σ) where {T}
             (i==j) && continue
             s_ij = exp(-d^2/σ^2)
             S[i,j] = s_ij
+            S[j,i] = s_ij
         end
     end
-    return SparseArrays.sparse!(Si, Sj, Sv, n, n, +)
+    return sparse(S)
 end
 
 function makeSimilarityMatrix(features, similarityFunc, nbrs, params)
