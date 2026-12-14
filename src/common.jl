@@ -51,6 +51,7 @@ function knnSimilarity(X, m, σ)
     for i in 1:n
         J, dists = knn(kdtree, X[:,i], m)
         for (j, d) in zip(J, dists)
+            (i==j) && continue
             push!(Si, i)
             push!(Sj, j)
             push!(Sv, exp(-d^2/σ^2)/2)
@@ -71,7 +72,7 @@ function makeSimilarityMatrix(features, similarityFunc, nbrs, params)
     for i in 1:n
         nbrs_i = nbrs[i]
         for j in nbrs_i
-            j < i && continue
+            j <= i && continue
             s_ij = similarityFunc(features[i], features[j], params)
             S[i,j] = s_ij
             S[j,i] = s_ij
