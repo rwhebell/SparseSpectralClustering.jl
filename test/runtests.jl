@@ -18,7 +18,7 @@ using LinearAlgebra, StaticArrays, Random, NearestNeighbors
 
     @assert S == transpose(S)
 
-    ids = SparseSpectralClustering.clusterDisconnected(S; minClusters=2, maxClusters=10)
+    ids = spectralcluster(S, 2)
 
     return allequal(ids[groups[1]]) &&
         allequal(ids[groups[2]]) &&
