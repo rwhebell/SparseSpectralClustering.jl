@@ -7,7 +7,6 @@ using LinearAlgebra, Arpack, ClusterAnalysis,
 using AndExport
 
 include("./common.jl")
-include("./oneShot.jl")
 include("./disconnected.jl")
 include("./iterative.jl")
 
