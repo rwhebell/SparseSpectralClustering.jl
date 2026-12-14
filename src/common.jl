@@ -43,7 +43,7 @@ end
 function makeSimilarityMatrix(features, similarityFunc, nbrs, params)
 
     n = length(features)
-    T = similarityFunc(features[1], features[1], params)
+    T = typeof(similarityFunc(features[1], features[1], params))
     S = SparseMatrixCOO{T}(n, n)
 
     for i in 1:n
