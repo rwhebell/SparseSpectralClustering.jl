@@ -24,22 +24,16 @@ function make_I_minus_L(S)
     return L
 end
 
-function knnSimilarity(X, m, σ)
-    n = size(X,2)
+function knnSimilarity(X::Matrix{T}, m, σ) where {T}
     kdtree = KDTree(X)
-    Si = Int[]
-    Sj = Int[]
-    Sv = eltype(X)[]
+    n = size(X,2)
+    S = SparseMatrixCOO{T}(n,n)
     for i in 1:n
-        J, dists = knn(kdtree, X[:,i], m)
+        J, dists = knn(kdtree, X[:,i], m+1)
         for (j, d) in zip(J, dists)
             (i==j) && continue
-            push!(Si, i)
-            push!(Sj, j)
-            push!(Sv, exp(-d^2/σ^2)/2)
-            push!(Si, j)
-            push!(Sj, i)
-            push!(Sv, exp(-d^2/σ^2)/2)
+            s_ij = exp(-d^2/σ^2)
+            S[i,j] = s_ij
         end
     end
     return SparseArrays.sparse!(Si, Sj, Sv, n, n, +)
