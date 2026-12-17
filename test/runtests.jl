@@ -1,5 +1,15 @@
-using SparseSpectralClustering, Test
-using LinearAlgebra, StaticArrays, Random, NearestNeighbors
+using BenchmarkTools
+using Distances
+using LinearAlgebra
+using NearestNeighbors
+using Random
+using SparseSpectralClustering
+using StaticArrays
+using Statistics
+using Test
+
+using Logging
+Logging.disable_logging(Logging.Warn)
 
 @test begin
 
@@ -64,5 +74,45 @@ end
         ids[groups[1][1]] != ids[groups[2][1]] &&
         ids[groups[1][1]] != ids[groups[3][1]] &&
         ids[groups[2][1]] != ids[groups[3][1]]
+
+end
+
+function profileManySmallClusters(n)
+
+    d = 2 # dimension
+    m = 10 # num neighbours (controls similarity matrix density)
+    σ = 0.5
+
+    xs = randn(SVector{d,Float64}, n)
+
+    tree = KDTree(xs)
+    neighbours = [
+        knn(tree, xs[i], m)[1] for i in 1:n
+    ]
+
+    similarityFunc = (x,y,σ) -> exp(-norm(x-y)^2 / σ^2)
+
+    badnessFunc = (ys,_) -> begin
+        ȳ = mean(ys)
+        maximum(ys) do y
+            SqEuclidean()(y, ȳ)
+        end
+    end
+
+    @profview begin
+        SparseSpectralClustering.iterativeBipartition(
+            xs,
+            similarityFunc,
+            badnessFunc,
+            neighbours;
+            maxClusters = n,
+            maxSubClusters = 2,
+            params = σ
+        )
+    end
+
+    # return true
+
+    #TODO: implement performance regression testing
 
 end
