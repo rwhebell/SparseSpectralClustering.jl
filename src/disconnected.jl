@@ -24,7 +24,7 @@ function clusterDisconnected(S::AbstractMatrix{T}; minClusters=1, maxClusters=10
     numSmallEigs = count(<(tol), λ)
     numClusters = min( length(λ), max( numSmallEigs, minClusters ) )
     if numClusters == maxClusters
-        @warn "There may be more highly disconnected clusters (numClusters == maxClusters)"
+        @debug "There may be more highly disconnected clusters (numClusters == maxClusters)"
     elseif numClusters < 2
         return ones(Int, size(S,1))
     end

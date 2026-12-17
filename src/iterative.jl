@@ -27,7 +27,7 @@
 
     ## Make similarity (affinity) matrix, S
     S = makeSimilarityMatrix(features, similarityFunc, neighbourLists, params)
-    @info "Similarity matrix density = $(nnz(S)/length(S))"
+    @debug "Similarity matrix density = $(nnz(S)/length(S))"
 
     iter = 0
     plotFunc(idxs, iter)
@@ -37,10 +37,10 @@
 
         i, (badness, len) = popfirst!(queue)
         mask .= idxs .== i
-        @info "Cluster $i: length=$len."
+        @debug "Cluster $i: length=$len."
 
         if len == 1 || badness == 0
-            @info "\tCluster $i is final."
+            @debug "\tCluster $i is final."
             continue
         end
 
@@ -58,7 +58,7 @@
             continue
         else
             subClusterLengths = [count(==(j), split) for j in unique(split)]
-            @info "\tSplit successful in $(t)s. \n\t\tlengths = $subClusterLengths"
+            @debug "\tSplit successful in $(t)s. \n\t\tlengths = $subClusterLengths"
         end
 
         inClusterIdxsView = view(idxs, mask)
@@ -74,7 +74,7 @@
 
             inClusterIdxsView[inSplit] .= thisClusterIdx
 
-            @info "\tNew cluster #$thisClusterIdx: length $(count(inSplit))"
+            @debug "\tNew cluster #$thisClusterIdx: length $(count(inSplit))"
 
             badness = badnessFunc(features[mask][inSplit], params)
             len = count(inSplit)
