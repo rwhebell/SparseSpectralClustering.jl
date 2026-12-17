@@ -8,8 +8,6 @@ using StaticArrays
 using Statistics
 using Test
 
-using Logging
-Logging.disable_logging(Logging.Warn)
 
 @test begin
 
