@@ -16,12 +16,12 @@
     idxs = ones(Int, N)
     mask = BitVector(undef, N)
 
-    queue = @NamedTuple{badness::Float64, len::Int, idx::Int}[]
+    QueueEltype = @NamedTuple{badness::Float64, len::Int}
+    queue = PriorityQueue{Int, QueueEltype}(Base.Order.Reverse)
     push!(queue,
-        (
+        1 => (
             badness = badnessFunc(features, params),
-            len = N,
-            idx = 1
+            len = N
         )
     )
 
@@ -35,7 +35,7 @@
     while !isempty(queue) && maximum(idxs) < maxClusters
         # implicit assumption that numClusters == lastClusterIdx (i.e., there are no empty clusters)
 
-        badness, len, i = pop!(queue)
+        i, (badness, len) = popfirst!(queue)
         mask .= idxs .== i
         @info "Cluster $i: length=$len."
 
@@ -48,7 +48,6 @@
             split = [1, 2]
             t = 0
         else
-            # split = splitCluster(S, mask, maxFiedlerIters)
             split, t, _ = @timed clusterDisconnected(S[mask, mask]; minClusters=2, maxClusters=maxSubClusters)
         end
 
@@ -61,11 +60,6 @@
             subClusterLengths = [count(==(j), split) for j in unique(split)]
             @info "\tSplit successful in $(t)s. \n\t\tlengths = $subClusterLengths"
         end
-
-        # lastClusterIdx += 1
-        # in_cluster = findall(mask)
-        # idxs[in_cluster[split]] .= lastClusterIdx
-        # @info "\tSplit complete: lengths $(count(split)), $(count(.!split))."
 
         inClusterIdxsView = view(idxs, mask)
         for s in unique(split)
@@ -84,8 +78,9 @@
 
             badness = badnessFunc(features[mask][inSplit], params)
             len = count(inSplit)
-            newQueueItem = (; badness, len, idx=thisClusterIdx)
-            splice!(queue, searchsorted(queue, newQueueItem), [newQueueItem])
+            push!(queue,
+                thisClusterIdx => (; badness, len)
+            )
 
         end
 
